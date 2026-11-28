@@ -18,6 +18,7 @@ renderer/rendering_method.mobile="gl_compatibility"
 renderer/rendering_method.android="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
 anti_aliasing/quality/msaa_3d=0
+textures/vram_compression/import_etc2_astc=true
 
 [xr]
 openxr/enabled=false
