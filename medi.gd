@@ -44,6 +44,14 @@ var obstacles: Array[Rect2] = []
 const WALK_MARGIN := 0.25
 const CampusUpgrade = preload("res://campus7.gd")
 var campus: CampusUpgrade
+# WebXR is available only in a browser export. Keep the native OpenXR path.
+var webxr
+var web_supported := false
+var web_layer: CanvasLayer
+var web_button: Button
+var web_status: Label
+var desktop_layer: CanvasLayer
+
 
 func _ready() -> void:
 	code_screen_material = $Informatica/Screen0.material_override
@@ -65,15 +73,18 @@ func _ready() -> void:
 		origin.hide()
 		camera.make_current()
 		_make_desktop_hud()
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if OS.has_feature("web") else Input.MOUSE_MODE_CAPTURED
 	campus = CampusUpgrade.new()
 	campus.name = "CampusUpgrade"
 	add_child(campus)
 	campus.setup(self)
 	_reset_exhibits()
+	if OS.has_feature("web"):
+		_setup_webxr()
 
 func _make_desktop_hud() -> void:
 	var layer := CanvasLayer.new()
+	desktop_layer = layer
 	add_child(layer)
 	var ui := Control.new()
 	layer.add_child(ui)
@@ -112,6 +123,110 @@ func _make_desktop_hud() -> void:
 	reticle.offset_top = -22
 	reticle.offset_bottom = 22
 	reticle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func _setup_webxr() -> void:
+	web_layer = CanvasLayer.new()
+	web_layer.layer = 20
+	add_child(web_layer)
+	var panel := PanelContainer.new()
+	web_layer.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	panel.offset_left = -320
+	panel.offset_right = -16
+	panel.offset_top = 16
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("15374eee")
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	panel.add_theme_stylebox_override("panel", style)
+	var layout := VBoxContainer.new()
+	panel.add_child(layout)
+	web_status = Label.new()
+	web_status.text = "Controllo compatibilità VR…"
+	web_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	web_status.custom_minimum_size.x = 272
+	layout.add_child(web_status)
+	web_button = Button.new()
+	web_button.text = "ENTRA IN VR"
+	web_button.custom_minimum_size.y = 46
+	web_button.disabled = true
+	layout.add_child(web_button)
+	web_button.pressed.connect(_start_webxr)
+	webxr = XRServer.find_interface("WebXR")
+	if webxr == null:
+		web_status.text = "Modalità PC · clicca nella stanza per giocare."
+		return
+	webxr.session_supported.connect(_webxr_supported)
+	webxr.session_started.connect(_webxr_started)
+	webxr.session_ended.connect(_webxr_ended)
+	webxr.session_failed.connect(_webxr_failed)
+	webxr.is_session_supported("immersive-vr")
+
+func _webxr_supported(mode: String, supported: bool) -> void:
+	if mode != "immersive-vr": return
+	web_supported = supported
+	web_button.disabled = not supported
+	web_status.text = "Quest: usa i controller. PC: clicca nella stanza (Esc libera il mouse)." if supported else "VR non disponibile qui. Usa la modalità PC o apri il link HTTPS nel browser Quest."
+
+func _start_webxr() -> void:
+	if not web_supported or webxr == null or vr: return
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	web_button.disabled = true
+	web_status.text = "Avvio VR…"
+	webxr.session_mode = "immersive-vr"
+	webxr.requested_reference_space_types = "local-floor"
+	webxr.required_features = "local-floor"
+	webxr.optional_features = ""
+	if not webxr.initialize():
+		_webxr_failed("Richiesta VR non avviata. Riprova dal browser Quest via HTTPS.")
+
+func _webxr_started() -> void:
+	if campus.wide: campus.toggle_overview()
+	campus._set_menu(false)
+	campus._release()
+	vr = true
+	origin.transform = Transform3D.IDENTITY
+	left.pose = &"aim"
+	right.pose = &"aim"
+	trigger_held.clear()
+	xr_clicks.clear()
+	click_pending = false
+	reset_pending = false
+	snap_ready = true
+	campus.comfort = true
+	campus.quality = false
+	campus.apply_quality()
+	web_layer.hide()
+	if is_instance_valid(desktop_layer): desktop_layer.hide()
+	origin.show()
+	xr_camera.make_current()
+	get_viewport().use_xr = true
+	if is_instance_valid(campus.voice): campus.voice.play()
+
+func _webxr_ended() -> void:
+	get_viewport().use_xr = false
+	vr = false
+	campus._release()
+	campus._set_menu(false)
+	campus.marker.hide()
+	origin.hide()
+	camera.make_current()
+	desktop.position = Vector3.ZERO
+	_face_forward(0.0)
+	if is_instance_valid(desktop_layer): desktop_layer.show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	web_layer.show()
+	web_button.disabled = not web_supported
+	web_status.text = "Sessione VR terminata. Puoi rientrare o giocare sul Mac."
+
+func _webxr_failed(message: String) -> void:
+	web_button.disabled = not web_supported
+	web_status.text = "Avvio VR non riuscito: " + message
+	web_layer.show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _unhandled_input(event: InputEvent) -> void:
 	if vr:
@@ -158,7 +273,7 @@ func _physics_process(delta: float) -> void:
 		# Optional smooth locomotion on the left stick, relative to headset direction.
 		# Teleport remains the default recommended movement for new visitors.
 		if left.get_is_active() and not campus.comfort and not campus.menu_open:
-			var stick := left.get_vector2("primary")
+			var stick := left.get_vector2("thumbstick" if OS.has_feature("web") else "primary")
 			if stick.length() > 0.24:
 				var forward := -xr_camera.global_basis.z
 				forward.y = 0.0
@@ -172,7 +287,7 @@ func _physics_process(delta: float) -> void:
 					origin.global_position += destination - head
 		# Comfort-first: trigger on floor to teleport; right stick snap-turn.
 		if right.get_is_active():
-			var axis := right.get_vector2("primary")
+			var axis := right.get_vector2("thumbstick" if OS.has_feature("web") else "primary")
 			if absf(axis.x) > 0.7 and snap_ready:
 				_snap_turn(-signf(axis.x) * deg_to_rad(30.0))
 				snap_ready = false
@@ -180,6 +295,7 @@ func _physics_process(delta: float) -> void:
 				snap_ready = true
 		for hand: XRController3D in [left, right]:
 			var beam: MeshInstance3D = hand.get_node("Ray")
+			hand.visible = hand.get_is_active()
 			beam.visible = hand.get_is_active()
 			if hand.get_is_active():
 				var trigger: float = hand.get_float("trigger")
@@ -251,7 +367,7 @@ func _interact(hit: Dictionary, hand: XRController3D = null) -> void:
 	else:
 		if not campus.action(action, hand):
 			_execute(action)
-		if hand != null:
+		if hand != null and not OS.has_feature("web"):
 			hand.trigger_haptic_pulse("haptic", 0.0, 0.22, 0.065, 0.0)
 
 func _teleport(target: Vector3) -> void:

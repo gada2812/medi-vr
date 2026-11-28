@@ -396,7 +396,7 @@ func apply_quality() -> void:
 	game.get_node("Sun").shadow_enabled = false
 	for light in game.get_node("Lighting").get_children():
 		if light is SpotLight3D:
-			light.shadow_enabled = quality and not OS.has_feature("android")
+			light.shadow_enabled = quality and not OS.has_feature("android") and not OS.has_feature("web")
 	get_viewport().msaa_3d = Viewport.MSAA_2X if quality else Viewport.MSAA_DISABLED
 
 func toggle_overview() -> void:
@@ -492,7 +492,7 @@ func action(action_name: String, hand: Node3D) -> bool:
 func update(delta: float) -> void:
 	timer += delta
 	if game.vr:
-		var pressed: bool = game.left.get_is_active() and game.left.is_button_pressed("passport")
+		var pressed: bool = game.left.get_is_active() and game.left.is_button_pressed("ax_button" if OS.has_feature("web") else "passport")
 		if pressed and not menu_latch: toggle_menu()
 		menu_latch = pressed
 	if game.circuit_on != last_circuit:

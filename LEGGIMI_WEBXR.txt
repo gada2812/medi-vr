@@ -1,0 +1,31 @@
+MEDI VR 8.0 — WebXR
+==================
+Base: MEDI VR 7.5 CollisionFix. Scena, asset, minigiochi e logo mantenuti.
+Questa cartella contiene il SORGENTE Godot, non un sito già compilato.
+Godot 4.6 Standard, renderer Compatibility. Nessun Java o Android Studio richiesto.
+
+METODO 1 — ESPORTAZIONE DAL MAC
+1. Importa project.godot come nuovo progetto.
+2. Editor > Gestisci modelli di esportazione: installa i template della stessa versione di Godot.
+3. Progetto > Esporta > WebXR. Thread Support disattivato. Esporta progetto (release) in web_build/index.html; crea prima la cartella web_build se non esiste. Oppure esegui ESPORTA_WEB_MAC.command.
+4. Pubblica TUTTO il contenuto di web_build su un servizio statico HTTPS. Non caricare il sorgente su un hosting statico senza compilazione.
+   Per esempio GitHub Pages: crea un repository pubblico, usa Git per caricare i file della cartella web_build alla radice (la build può contenere file maggiori di 25 MB, quindi meglio Git che l'upload via browser), poi Settings > Pages > Deploy from a branch > main / root. Non superare i limiti GitHub di dimensione dei singoli file.
+5. Apri il link HTTPS nel browser del Quest 3 (pagina principale, non iframe). Premi ENTRA IN VR.
+
+METODO 2 — COMPILAZIONE ONLINE CON GITHUB ACTIONS (senza template sul Mac)
+1. Crea un repository GitHub pubblico vuoto, ad esempio medi-vr (branch main).
+   La pubblicazione rende pubblici sito e sorgenti: fallo solo se autorizzato dalla scuola.
+2. Carica il CONTENUTO di questa cartella alla radice del repository. Includi .github/workflows/webxr.yml e .gitignore, visibili con Cmd+Shift+. nel Finder. Se usi l'interfaccia web, puoi creare .github/workflows/webxr.yml manualmente incollando il contenuto del file incluso; carica gli altri file e le cartelle conservando la struttura.
+   In alternativa usa git init -b main, git add ., git commit -m "MEDI VR WebXR", git remote add origin URL_DEL_TUO_REPOSITORY, git push -u origin main (autenticazione GitHub necessaria).
+3. Settings > Pages > Build and deployment > Source: GitHub Actions.
+4. Actions > Pubblica MEDI VR > Run workflow. Controlla che build e deploy siano verdi.
+5. Settings > Pages mostrerà il vero URL HTTPS. Aprilo direttamente nel browser Quest.
+   Il workflow scarica Godot 4.6 stable e i suoi template ufficiali, esporta e pubblica. Non è stato eseguito qui.
+
+COMANDI
+Quest: grilletto per selezionare o teletrasportarsi sul pavimento, levetta destra per ruotare di 30 gradi, X sul controller sinistro per il passaporto; modalità comfort attiva all'ingresso. Il passaporto permette anche il movimento libero con la levetta sinistra. La vibrazione nativa è disabilitata sul Web per compatibilità. Esci con il menu di sistema del visore.
+Mac: click nella stanza per catturare il mouse; WASD, mouse, E/click, 1-4, M, C, R, H, P, Q. Esc libera il mouse e permette di cliccare ENTRA IN VR se disponibile. Su Mac normale il bottone VR resta disattivato.
+
+VERIFICA
+Se ENTRA IN VR non si abilita sul Quest: verifica HTTPS, browser aggiornato, link aperto direttamente e permessi della realtà virtuale. Prova prima una mini-attività in ogni laboratorio e il reset. Se la build non parte, manda il log dell'export o GitHub Actions.
+Controlli statici Python effettuati; compilazione reale, prestazioni, audio e controller del Quest da collaudare. Mantieni la versione 7.5 originale come riserva.
