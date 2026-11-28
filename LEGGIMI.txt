@@ -1,0 +1,77 @@
+MEDI VR 7.5 — COLLISION FIX
+ITI Enrico Medi — Open Day
+
+APERTURA SU MAC
+Estrai lo ZIP in una cartella nuova. Apri Godot 4.6 Standard, Importa,
+seleziona project.godot e avvia la scena con il triangolo ▶.
+Compatibilità OpenGL mantenuta. Avvio in modalità bilanciata: sette luci reali, ombre di contatto. Premi Q per
+attivare MSAA 2x e, su desktop, ombre dinamiche nei quattro laboratori.
+Premi nuovamente Q per tornare alla modalità bilanciata.
+Non sovrascrivere la 6.2, che resta una copia di riserva.
+
+COMANDI MAC
+WASD: spostati. Mouse: guarda. Clic / E: interagisci con il mirino.
+1–4: laboratori. C: centro. R: nuovo visitatore. H: mostra/nasconde istruzioni.
+M: passaporto e navigazione. P: panoramica dall'alto. Q: qualità/ombre/MSAA (desktop).
+Esc: libera il mouse. Un clic riprende il controllo della visuale.
+
+COMANDI QUEST (DA COLLAUDARE)
+Grilletto: seleziona strumenti, poi punta la destinazione e seleziona ancora.
+Grilletto sul pavimento: teletrasporto, indicatore verde se destinazione libera.
+X sinistro: apre/chiude passaporto davanti al visitatore.
+Levetta destra: rotazione a scatti. Comfort predefinito: teletrasporto.
+Il pulsante COMFORT nel passaporto abilita/disabilita movimento con levetta sinistra.
+Mani virtuali stilizzate seguono i controller: non è hand tracking a mani nude.
+La modalità comfort si può usare seduti, senza camminare fisicamente.
+Usa un'area fisica sgombra, Guardian e supervisione durante l'Open Day.
+La stazione NUOVO VISITATORE resta presente per il reset sul Quest.
+
+MINI-LAB
+Informatica: seleziona il cavo, poi lo switch, poi lo switch di nuovo per inviare dati.
+Elettronica: seleziona la pila, poi il circuito della batteria; aziona l'interruttore.
+Grafica: colore, stile, stampa; appare un foglio virtuale con il colore scelto.
+Chimica: seleziona campione, poi becher; seleziona indicatore, poi becher; scegli acido/basico.
+Il modello è qualitativo, con indicatore virtuale rosa/acido e blu/basico.
+Microscopia: seleziona il monitor delle cellule per una breve spiegazione.
+I pannelli originali restano attivi come modalità alternativa semplice.
+
+GRAFICA
+Aperture reali sulla parete laterale, cortile tridimensionale stilizzato non esplorabile,
+piastrelle, ombre di contatto, luce calda, centro libero, nuove postazioni,
+segnaletica semplificata e raggruppamento di alcune geometrie ripetute.
+Voce sintetica italiana di benvenuto e segnale audio spaziale di completamento.
+Le fotografie reali dei laboratori non sono incluse. Le proporzioni e gli arredi sono
+una ricostruzione creativa, non una replica fotorealistica. Il logo a quattro colori
+fornito dall’utente è incluso e non richiede download.
+
+ESPORTAZIONE META QUEST 3
+Preset Android OpenXR di partenza incluso (non collaudato). Installa Godot 4.6 export
+ templates, OpenJDK 17, Android SDK, e configura i percorsi in Editor Settings > Export > Android.
+Project > Install Android Build Template; in Project > Export apri il preset Meta Quest 3.
+Verifica Gradle, arm64-v8a, XR Mode OpenXR. Il plugin OpenXR Vendors è facoltativo ma
+raccomandato; se lo installi, seleziona le opzioni Meta, altrimenti usa loader Khronos.
+Compatibilità OpenGL mantenuta anche su Android come consigliato dalla guida XR.
+Esporta APK di debug, abilita sviluppatore e debug USB sul visore e installalo via adb o Godot.
+APK non incluso. Prova su Quest prima di usarlo con visitatori.
+https://docs.godotengine.org/en/4.6/tutorials/xr/setting_up_xr.html
+https://docs.godotengine.org/en/4.6/tutorials/xr/deploying_to_android.html
+https://docs.godotengine.org/en/4.6/tutorials/export/exporting_for_android.html
+
+VERIFICHE
+Sono stati eseguiti tests/check_static.py e tests/check_alignment.py sulla scena base 6.2
+integrata nel progetto. Le nuove geometrie sono create da campus7.gd all'avvio.
+Il motore Godot non è disponibile nell'ambiente di creazione: il progetto non è stato
+eseguito né su Mac né su Quest. VERIFICA_MAC.command importa il progetto e prova i flussi
+originali e le nuove interazioni in locale; genera due log da inviare in caso di errore.
+Prima dell'Open Day prova manualmente i quattro minigiochi, i varchi, i controller e il reset.
+
+7.1: tre luci diffuse nel corridoio, quattro faretti neutri sopra i laboratori,
+sole attenuato e senza ombre, lampadina del circuito con raggio limitato.
+Le luci restano attive in entrambe le modalità; su Android le ombre dinamiche
+restano disattivate. Verifica statica: tests/check_lighting.py.
+
+7.3: percorsi accorciati, logo centrale ingrandito, icone bianche conservate, indicatore teletrasporto solo VR comfort.
+
+7.4: vasi con bordo, steli e foglie ancorate; profili LED aderenti; etichette duplicate nascoste; passaporto con mesh e collisioni dimensionate direttamente.
+
+7.5: il generatore di pulsanti assegna il nome Hit alla CollisionShape3D, necessario per il ridimensionamento del passaporto. Test di regressione aggiunto.

@@ -1,0 +1,80 @@
+[gd_resource type="OpenXRActionMap" load_steps=17 format=3]
+
+[sub_resource type="OpenXRAction" id="A1"]
+resource_name = "aim_pose"
+localized_name = "aim pose"
+action_type = 3
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="A2"]
+resource_name = "trigger"
+localized_name = "trigger"
+action_type = 1
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="A3"]
+resource_name = "primary"
+localized_name = "primary"
+action_type = 2
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRAction" id="A4"]
+resource_name = "passport"
+localized_name = "Passaporto"
+action_type = 0
+toplevel_paths = PackedStringArray("/user/hand/left")
+
+[sub_resource type="OpenXRAction" id="A5"]
+resource_name = "haptic"
+localized_name = "Vibration"
+action_type = 4
+toplevel_paths = PackedStringArray("/user/hand/left", "/user/hand/right")
+
+[sub_resource type="OpenXRActionSet" id="Set"]
+resource_name = "medi"
+localized_name = "Medi VR"
+actions = [SubResource("A1"), SubResource("A2"), SubResource("A3"), SubResource("A4"), SubResource("A5")]
+
+[sub_resource type="OpenXRIPBinding" id="B0"]
+action = SubResource("A1")
+binding_path = "/user/hand/left/input/aim/pose"
+
+[sub_resource type="OpenXRIPBinding" id="B1"]
+action = SubResource("A1")
+binding_path = "/user/hand/right/input/aim/pose"
+
+[sub_resource type="OpenXRIPBinding" id="B2"]
+action = SubResource("A2")
+binding_path = "/user/hand/left/input/trigger/value"
+
+[sub_resource type="OpenXRIPBinding" id="B3"]
+action = SubResource("A2")
+binding_path = "/user/hand/right/input/trigger/value"
+
+[sub_resource type="OpenXRIPBinding" id="B4"]
+action = SubResource("A3")
+binding_path = "/user/hand/left/input/thumbstick"
+
+[sub_resource type="OpenXRIPBinding" id="B5"]
+action = SubResource("A3")
+binding_path = "/user/hand/right/input/thumbstick"
+
+[sub_resource type="OpenXRIPBinding" id="B6"]
+action = SubResource("A4")
+binding_path = "/user/hand/left/input/x/click"
+
+[sub_resource type="OpenXRIPBinding" id="B7"]
+action = SubResource("A5")
+binding_path = "/user/hand/left/output/haptic"
+
+[sub_resource type="OpenXRIPBinding" id="B8"]
+action = SubResource("A5")
+binding_path = "/user/hand/right/output/haptic"
+
+[sub_resource type="OpenXRInteractionProfile" id="Quest"]
+interaction_profile_path = "/interaction_profiles/oculus/touch_controller"
+bindings = [SubResource("B0"), SubResource("B1"), SubResource("B2"), SubResource("B3"), SubResource("B4"), SubResource("B5"), SubResource("B6"), SubResource("B7"), SubResource("B8")]
+
+[resource]
+action_sets = [SubResource("Set")]
+interaction_profiles = [SubResource("Quest")]
